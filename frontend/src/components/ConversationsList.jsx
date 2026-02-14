@@ -96,9 +96,9 @@ export default function ConversationsList({
 
       {/* Footer tip */}
       <div className="mt-auto pt-3">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-3 text-xs text-zinc-600">
+        {/* <div className="rounded-2xl border border-zinc-200 bg-white p-3 text-xs text-zinc-600">
           Tip: press <span className="font-semibold">⌘/Ctrl + Enter</span> to send.
-        </div>
+        </div> */}
       </div>
     </div>
   );
