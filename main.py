@@ -1,0 +1,112 @@
+import os
+from uuid import UUID
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from database import session, engine
+import database_models
+from sqlalchemy.orm import Session
+from sqlalchemy import asc, desc
+import models
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins = ["http://localhost:3000"],
+    allow_methods=["*"]
+)
+
+database_models.Base.metadata.create_all(bind=engine)
+
+
+@app.get("/")
+def greet():
+    return("Welcome to Fast API")
+
+
+def get_db():
+    db = session()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+# HELPER FUNCTIONS
+
+def get_last_messages(db: Session, conversation_id: UUID, limit: int = 12):
+    """
+    Get last N messages ordered oldest -> newest.
+    """
+    msgs = (
+        db.query(database_models.Message)
+        .filter(database_models.Message.conversation_id == conversation_id)
+        .order_by(desc(database_models.Message.created_at))
+        .limit(limit)
+        .all()
+    )
+    return list(reversed(msgs))
+
+
+
+# Routes
+
+@app.post("/conversations", response_model=models.CreateConversationResponse)
+def create_conversation(db: Session = Depends(get_db)):
+    convo = database_models.Conversation()
+    db.add(convo)
+    db.commit()
+    db.refresh(convo)
+    return {"conversation_id": convo.id}
+
+
+@app.post("/chat", response_model=models.ChatResponse)
+def chat(req: models.ChatRequest, db: Session = Depends(get_db)):
+    #Verification
+    convo = db.query(database_models.Conversation).filter(database_models.Conversation.id == req.conversation_id).first()
+    if not convo:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    # Save
+    user_msg = database_models.Message(
+        conversation_id=req.conversation_id,
+        role="user",
+        content=req.message,
+    )
+    db.add(user_msg)
+    db.commit()
+
+    #Load recent history
+    history = get_last_messages(db, req.conversation_id, limit=12)
+
+    # Build OpenAI messages
+    
+    openai_messages = [
+        {"role": "system", "content": "You are a helpful assistant."}
+    ]
+
+    # for m in history:
+    #     openai_messages.append({"role": m.role, "content": m.content})
+
+    # 5) Call OpenAI
+    # result = client.chat.completions.create(
+    #     model="gpt-4o-mini",
+    #     messages=openai_messages,
+    #     temperature=0.7,
+    # )
+
+    # reply_text = result.choices[0].message.content.strip()
+    reply_text = "I am a man"
+
+    # 6) Save assistant response
+    assistant_msg = database_models.Message(
+        conversation_id=req.conversation_id,
+        role="assistant",
+        content=reply_text,
+    )
+    db.add(assistant_msg)
+    db.commit()
+
+    return {"reply": reply_text}
+
+
