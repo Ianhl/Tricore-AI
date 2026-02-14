@@ -1,14 +1,13 @@
 from openai import AsyncOpenAI
 import asyncio
 import os
-from dotenv import load_dotenv
-load_dotenv()
 from fastapi import FastAPI
 from llm_utils import build_messages, decide_params, text_to_speech
 from pydantic import BaseModel
+OPENAI_API_KEY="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"
 
 client = AsyncOpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
+    api_key=OPENAI_API_KEY
 )
 
 app = FastAPI()
@@ -53,6 +52,6 @@ async def study(request: StudyRequest):
         "audio_file_path": audio_file_path
     }
 
-#print(asyncio.run(study(StudyRequest(user_text="Can you explain the concept of photosynthesis?", mode="funny")))["audio_file_path"])
+#print(asyncio.run(study(StudyRequest(user_text="Can you explain ", mode="funny")))["audio_file_path"])
 
     
