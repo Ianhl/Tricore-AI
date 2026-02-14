@@ -45,13 +45,17 @@ async def study(request: StudyRequest):
     text_response = response.choices[0].message.content
 
     # Convert the text response to speech and get the file path
-    audio_file_path = await text_to_speech(text_response, client)
+    audio_file_path = text_to_speech(text_response)
 
     return {
         "response": text_response,
         "audio_file_path": audio_file_path
     }
 
-#print(asyncio.run(study(StudyRequest(user_text="Can you explain ", mode="funny")))["audio_file_path"])
+result = asyncio.run(study(StudyRequest(user_text="What is RAM?", mode="funny")))
+# print("=== AI Response ===")
+# print(result["response"])
+print("\n=== Audio File Path ===")
+print(result["audio_file_path"])
 
     

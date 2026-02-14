@@ -32,5 +32,6 @@ Keep jokes short and relevant.
 Do not distract from the explanation.
 Avoid sarcasm or long punchlines.
 Use short spoken sentences.
+Explain this topic as if Kevin Hart were giving a stand-up monologue.
 """,
 }
