@@ -7,13 +7,24 @@ import database_models
 from sqlalchemy.orm import Session
 from sqlalchemy import asc, desc
 import models
+from openai import AsyncOpenAI
+from llm_utils import build_messages, decide_params, text_to_speech
+OPENAI_API_KEY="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"
 
+
+# -------------- SETUP -----------------  #
 app = FastAPI()
+
+client = AsyncOpenAI(
+    api_key=OPENAI_API_KEY
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins = ["http://localhost:3000"],
-    allow_methods=["*"]
+    allow_origins = ["http://localhost:3000", "http://localhost:5173"],
+    allow_methods=["*"],
+    allow_credentials=True,
+    allow_headers=["*"],
 )
 
 database_models.Base.metadata.create_all(bind=engine)
@@ -88,6 +99,7 @@ def chat(req: models.ChatRequest, db: Session = Depends(get_db)):
         role="user",
         content=req.message,
     )
+    
     db.add(user_msg)
     db.commit()
 
@@ -100,10 +112,16 @@ def chat(req: models.ChatRequest, db: Session = Depends(get_db)):
         {"role": "system", "content": "You are a helpful assistant."}
     ]
 
-    # for m in history:
-    #     openai_messages.append({"role": m.role, "content": m.content})
+    for m in history:
+        openai_messages.append({"role": m.role, "content": m.content})
 
-    # 5) Call OpenAI
+    # Call OpenAI
+
+    messages = build_messages(models.ChatRequest.message, models.ChatRequest.mode)
+
+    temperature, presence_penalty = decide_params(models.ChatRequest.mode)
+
+
     # result = client.chat.completions.create(
     #     model="gpt-4o-mini",
     #     messages=openai_messages,

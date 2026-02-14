@@ -42,7 +42,17 @@ async def text_to_speech(text: str, client) -> str:
     to a temporary file, and returns the path to that file.
     '''
     session_id = str(uuid.uuid4())
-    output_path = os.path.join(tempfile.gettempdir(), f"audio_{session_id}.mp3")
+    # output_path = os.path.join(tempfile.gettempdir(), f"audio_{session_id}.mp3")
+
+    output_dir = "static/audio"
+    os.makedirs(output_dir, exist_ok=True)
+
+    # output_path = os.path.join(output_dir, f"audio_{session_id}.mp3")
+    # output_path = os.path.join(output_dir, f"demo.mp3")
+
+    filename = f"audio_{session_id}.mp3"
+    output_path = os.path.join(output_dir, filename)
+
 
     with open(output_path, "wb") as audio_file:
         response = await client.audio.speech.create(
@@ -51,7 +61,8 @@ async def text_to_speech(text: str, client) -> str:
             input=text
         )
         
-        audio_bytes = response.read()
-        audio_file.write(audio_bytes)
+        # audio_bytes = response.read()
+        # audio_file.write(audio_bytes)
+        response.stream_to_file(output_path)
     
-    return output_path
+    return f"/static/audio/{filename}"

@@ -10,6 +10,7 @@ class Conversation(Base):
     __tablename__ = "conversations"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    description = Column(String(100), default="Untitled Conversation")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
