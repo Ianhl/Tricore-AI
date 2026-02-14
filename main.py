@@ -59,6 +59,21 @@ def create_conversation(db: Session = Depends(get_db)):
     db.refresh(convo)
     return {"conversation_id": convo.id}
 
+@app.get("/conversations")
+def get_all_conversations(db: Session = Depends(get_db)):
+    #query
+    db_conversations = db.query(database_models.Conversation).all()
+    return db_conversations
+
+@app.get("/messages")
+def get_all_messages(db: Session = Depends(get_db)):
+    #query
+    db_messages = db.query(database_models.Message).all()
+    return db_messages
+    
+
+    
+
 
 @app.post("/chat", response_model=models.ChatResponse)
 def chat(req: models.ChatRequest, db: Session = Depends(get_db)):
