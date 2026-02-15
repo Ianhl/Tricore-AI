@@ -243,3 +243,5 @@ async def chat(req: models.ChatRequest, db: Session = Depends(get_db)):
     audio_file_path = await text_to_speech(reply_text, client)
     
     return {"reply": reply_text, "audio_file_path": audio_file_path}
+
+
