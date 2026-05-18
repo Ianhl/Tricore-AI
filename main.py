@@ -11,7 +11,7 @@ from openai import AsyncOpenAI
 from llm_utils import build_messages, decide_params, generate_flashcards_from_conversation, select_mode_from_uuid, text_to_speech
 from fastapi.staticfiles import StaticFiles
 
-OPENAI_API_KEY = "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"
+
 
 # -------------- SETUP -----------------  #
 app = FastAPI()
